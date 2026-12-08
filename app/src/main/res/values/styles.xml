@@ -1,0 +1,6 @@
+<resources>
+    <!-- Black and full screen. Swipe-to-dismiss stays on: the scanner has no swipes. -->
+    <style name="Play" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
