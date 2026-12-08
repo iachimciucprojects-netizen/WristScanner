@@ -29,6 +29,7 @@ class ScannerView(context: Context) : View(context) {
     var quietFor = 0L       // ms without a signal, for the hint
     var zeroedAt = 0L
     var noSensor = false
+    var calibrated = true
     var beeper: Beeper? = null
 
     private val pale = Color.rgb(238, 235, 221)
@@ -148,7 +149,13 @@ class ScannerView(context: Context) : View(context) {
         c.drawText("поле ${field.roundToInt()}", cx, cy + r * 0.63f, text)
 
         // a gentle hint while nothing is found
-        if (quietFor > 4000) {
+        if (!calibrated) {
+            // until the watch knows its own offset, turning the wrist would look like metal
+            text.textSize = r * 0.062f
+            text.color = amber
+            c.drawText("Покрути кисть во все", cx, cy + r * 0.335f, text)
+            c.drawText("стороны — калибровка", cx, cy + r * 0.405f, text)
+        } else if (quietFor > 4000) {
             val k = ((quietFor - 4000) / 600f).coerceIn(0f, 1f)
             text.textSize = r * 0.062f
             text.color = amber

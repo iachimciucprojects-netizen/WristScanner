@@ -2,7 +2,7 @@
 
 **A metal detector on your wrist.** WristScanner turns the magnetometer in a Wear OS watch into a detector for steel and magnets. Move the watch slowly along a wall, a table or a bag: the beeps get faster and higher as you get closer, the watch taps your wrist with every beep, and right on top of the target the beeps become one steady tone.
 
-[**⬇ Download APK**](https://github.com/iachimciucprojects-netizen/WristScanner/releases/latest/download/WristScanner-0.1.0.apk) · [**Install**](#install) · [**Report an issue**](https://github.com/iachimciucprojects-netizen/WristScanner/issues/new)
+[**⬇ Download APK**](https://github.com/iachimciucprojects-netizen/WristScanner/releases/latest/download/WristScanner-0.1.1.apk) · [**Install**](#install) · [**Report an issue**](https://github.com/iachimciucprojects-netizen/WristScanner/issues/new)
 
 <p align="center">
   <img src="assets/screens.png" width="900" alt="Quiet with the hint, a faint trace, and a strong signal right on the target, on a TicWatch Pro 5">
@@ -14,6 +14,7 @@ From the same family as [WristEyes](https://github.com/iachimciucprojects-netize
 
 | On the watch | What happens |
 | --- | --- |
+| First start: turn your wrist every way for ~15 s | Calibration, away from metal; the hint goes away when it's done |
 | Move the watch slowly over a surface | Faster, higher beeps and wrist taps near steel and magnets |
 | Tap the screen | Zero on the current spot |
 | Turn the crown | Sensitivity: **Тонко** (fine), **Обычно** (normal), **Грубо** (coarse) |
@@ -27,18 +28,19 @@ From the same family as [WristEyes](https://github.com/iachimciucprojects-netize
 
 ## How it works
 
-- `MainActivity.kt` reads the uncalibrated magnetometer. The chip keeps learning its own offset, and near a magnet it would learn the magnet away, so the app takes that offset once and freezes it until you zero again.
-- The detector watches the *strength* of the field, which doesn't change when you turn your wrist, and compares it with the background it zeroed on. The background slowly follows drift while nothing is found.
-- The signal is scaled logarithmically, so the first microtesla already move the ring and the top still has room.
+- `MainActivity.kt` reads the uncalibrated magnetometer and the gravity sensor.
+- The detector watches the *strength* of the field, which shouldn't change when you turn your wrist, and compares it with the background. But the watch's own steel adds an offset, and the chip's own estimate of it is often off by 20 µT: then turning the wrist alone looks like metal.
+- So `Calibrator.kt` finds the offset itself. While the wrist turns, the raw readings lie on a sphere: its centre is the watch's offset, its radius the Earth's field at this spot. Near metal the points stop lying on one sphere and the fit is rejected. Gravity, which a magnet can't disturb, decides when the watch has turned enough. The result is remembered and keeps being refined.
+- What's left when the wrist turns is about ±2.5 µT, so that much is ignored. Above it the signal is scaled logarithmically: the first microtesla already move the ring and the top still has room.
 - `Beeper.kt` streams the beeps to an `AudioTrack` from its own thread and taps the wrist on every beep.
 - `ScannerView.kt` draws the round face.
 
 ## Install
 
-**Easiest:** [download WristScanner-0.1.0.apk](https://github.com/iachimciucprojects-netizen/WristScanner/releases/latest/download/WristScanner-0.1.0.apk), turn on Wi-Fi debugging on the watch (Settings → Developer options) and run:
+**Easiest:** [download WristScanner-0.1.1.apk](https://github.com/iachimciucprojects-netizen/WristScanner/releases/latest/download/WristScanner-0.1.1.apk), turn on Wi-Fi debugging on the watch (Settings → Developer options) and run:
 
 ```sh
-adb install -r WristScanner-0.1.0.apk
+adb install -r WristScanner-0.1.1.apk
 ```
 
 No computer? Install it from your phone with an app such as Wear Installer or Bugjaeger.
